@@ -1,0 +1,77 @@
+<style lang="scss">
+</style>
+
+<template>
+    <modal id="speedbump" :shown="shown" @hide="shown = false">
+        <h2 v-if="messages.title">
+            {{ messages.title }}
+        </h2>
+
+        <p>{{ messages.body }}</p>
+
+        <div class="buttons">
+            <button v-focus-on-create class="lpButton" @click="confirmSpeedbump()">
+                {{ messages.confirm }}
+            </button>
+            &nbsp;<button class="lpButton" @click="shown = false">
+                {{ messages.cancel }}
+            </button>
+        </div>
+    </modal>
+</template>
+
+<script>
+import modal from './modal.vue';
+import { bus } from '../bus';
+
+export default {
+    name: 'Speedbump',
+    components: {
+        modal,
+    },
+    data() {
+        return {
+            defaultMessages: {
+                title: '',
+                body: '',
+                confirm: 'Yes',
+                cancel: 'No',
+            },
+            messages: {},
+            callback: null,
+            shown: false,
+            _busHandler: null,
+        };
+    },
+    beforeMount() {
+        this._busHandler = (callback, options) => {
+            this.initSpeedbump(callback, options);
+        };
+        bus.on('initSpeedbump', this._busHandler);
+    },
+    beforeUnmount() {
+        if (this._busHandler) {
+            bus.off('initSpeedbump', this._busHandler);
+        }
+    },
+    methods: {
+        initSpeedbump(callback, options) {
+            this.callback = callback;
+            this.messages = Object.assign({}, this.defaultMessages);
+            if (typeof options === 'string') {
+                this.messages.body = options;
+            } else {
+                this.messages = Object.assign(this.messages, options);
+            }
+            this.shown = true;
+        },
+        confirmSpeedbump() {
+            if (this.callback && typeof this.callback === 'function') {
+                this.callback(true);
+            }
+            this.shown = false;
+        },
+    },
+};
+</script>
+
